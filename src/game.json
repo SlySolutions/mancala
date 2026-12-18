@@ -3,7 +3,7 @@
   "brand": ["Sly", "Mancala"],
   "slug": "mancala",
   "site": "https://slysolutions.nl",
-  "repo": "",
+  "repo": "https://github.com/SlySolutions/mancala",
   "storage": "slymancala_v1",
   "cache": "slymancala-v1",
   "offline": true,
