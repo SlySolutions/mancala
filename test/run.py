@@ -35,6 +35,7 @@ def main():
     js = ('const E=SlyMancalaEngine(),R={perft:[],solve:[]};'
           'for(const [p,s,d,e] of ' + json.dumps(PERFT) + '){E.setup({pits:p,seeds:s,empty:e});const r=E.perft(d);R.perft.push([r.leaves,r.ended]);}'
           'for(const [p,s,e] of ' + json.dumps(SOLVE) + '){E.setup({pits:p,seeds:s,empty:e});const r=E.solve();const f={};for(const l of r.lines)f[l.move]=l.margin;R.solve.push([r.margin,f,r.nodes]);}'
+          'E.setup({seeds:4});R.pub=[E.think({depth:11}).lines.map(l=>l.move+1)];E.set([2]);R.pub.push(E.think({depth:11}).lines.map(l=>l.move+1));'
           'document.getElementById("o").textContent=JSON.stringify(R);')
     t0 = time.time()
     R = json.loads(chrome(js))
@@ -50,6 +51,13 @@ def main():
         bad += not ok
         res = 'draw' if m == 0 else ('first player wins by %d' % m if m > 0 else 'second player wins by %d' % -m)
         print('%s  solved Kalah(%d,%d)%s: %s%s' % ('ok ' if ok else 'BAD', p, s, ' empty capture' if e else '', res, '' if ok else '  engine: %s  second program: %s %s' % (got[:2], m, first)))
+    # The published solution of Kalah(6,4) (Wikipedia, "Kalah", table by Mark Rawlings): first moves from best to worst
+    # 3 (then 6: win by 8), 6 (win by 4), 4 (loss by 2), 5 (loss by 8), 2 (loss by 10), 1 (loss by 14); after 3 the
+    # second sowing 6 (win by 8), 5 (4), 4 (2), 2 (draw), 1 (loss by 6). The engine at depth 11 should order them alike.
+    for got, want, what in zip(R['pub'], ([3, 6, 4, 5, 2, 1], [6, 5, 4, 2, 1]), ('first move', 'second sowing after pit 3')):
+        ok = got == want
+        bad += not ok
+        print('%s  Kalah(6,4) %s, best to worst: %s, as the published solution%s' % ('ok ' if ok else 'BAD', what, ' '.join(map(str, got)), '' if ok else ' (%s)' % ' '.join(map(str, want))))
     print('all good' if not bad else '%d differences' % bad)
     sys.exit(1 if bad else 0)
 

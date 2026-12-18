@@ -60,7 +60,8 @@ try:
              ('Donker · staand', shot('play-dark-vt.png', 'dark', 'vt', scroll=60)),
              ('Nerd · staand', shot('play-nerd-vt.png', 'nerd', 'vt', scroll=60)),
              ('Licht · liggend', shot('play-light-hz.png', 'light', 'hz', scroll=60)),
-             ('Licht · hint', shot('play-light-hint.png', 'light', 'vt', scroll=330, at='#cardHint'))]
+             ('Licht · hint', shot('play-light-hint.png', 'light', 'vt', scroll=330, at='#cardHint')),
+             ('Nerd · zoekboom', shot('play-nerd-tree.png', 'nerd', 'vt', scroll=20, at='#tree'))]
     wide = shot('play-dark-wide.png', 'dark', 'auto', w=1280, h=800, mobile=False, at=None)
 finally:
     ch.close(); srv.shutdown()

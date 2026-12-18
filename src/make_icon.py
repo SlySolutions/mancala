@@ -2,7 +2,7 @@
 """SlyMancala icon: writes icon-touch.png and icon-tab.png next to this script (the build inlines both in the page)
 and icon-192.png, icon-512.png and icon-maskable-512.png in ../site/mancala/ (named by manifest.webmanifest).
 
-The drawing, on a 12 x 12 grid. --variant picks one of the proposals (A is the default):
+The drawing, on a 12 x 12 grid. --variant picks one of the three proposals; A is the one chosen (18 December 2026):
   A  the board seen from above: two long stores at the ends, two rows of three pits, seeds in orange
   B  one pit with four seeds, and the last seed falling into the store
   C  the board standing up, as on a phone: two stores, a column of pits on each side
