@@ -74,3 +74,13 @@
 .lv[aria-pressed="true"] .pips i{background:var(--accent)}
 #lvDesc{min-height:3.6em}
 .hintout{min-height:5.2em}
+
+/* Nerd: the value of every move at the root, a bar from the middle */
+.tree{font-family:var(--font-mono);font-size:.72rem}
+.tree .tl{color:var(--text-2);margin-bottom:6px}
+.tree .tr{display:grid;grid-template-columns:4.2em 1fr 4.4em;gap:8px;align-items:center;padding:1px 0}
+.tree .tr.pick b{color:var(--accent)}
+.tree .tr span:last-child{text-align:right}
+.tb{position:relative;height:9px;border-left:0;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
+.tb i{position:absolute;top:1px;bottom:1px;background:var(--text-2)}
+.tree .tr.pick .tb i{background:var(--accent)}

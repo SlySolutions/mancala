@@ -106,8 +106,8 @@ en: {
 },
 };
 /* depth, time (ms), noise (hundredths of a seed added at random to every move), rand (chance of a blind move) */
-const LEVEL = [null, { depth: 1, noise: 500, rand: 0.3 }, { depth: 1, noise: 120, rand: 0.1 }, { depth: 4, noise: 160, rand: 0.04 },
-  { depth: 8, time: 400, noise: 60 }, { depth: 14, time: 900, best: true }, { depth: 99, time: 1800, best: true }];
+const LEVEL = [null, { depth: 1, noise: 500, rand: 0.3 }, { depth: 2, noise: 100, rand: 0.06 }, { depth: 4, noise: 140, rand: 0.03 },
+  { depth: 6, noise: 80 }, { depth: 9, time: 800, best: true }, { depth: 99, time: 2000, best: true }];
 const SPEED = { slow: 320, normal: 170, fast: 75, off: 0 };
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -228,10 +228,26 @@ function cpuTurn() {
   thinking = true; renderStatus(); paint();
   eng.ask({ rules: rules(), moves: moves(), o: L }, r => {
     if (my !== seq || !r) return;
+    drawTree(r);
     log('level ' + G.level + ' · depth ' + r.depth + ' · nodes ' + r.nodes + ' · ' + r.ms + ' ms · ' + r.lines.map(x => (x.move === P ? 'swap' : x.move + 1) + ':' + fmt(x.score)).join(' ') + (eng.inPage() ? ' · in page' : ' · worker'));
     setTimeout(() => { if (my !== seq) return; thinking = false; play(r.move); }, Math.max(0, (G.opp === 'demo' ? 700 : 380) - (performance.now() - t0)));
   });
 }
+/* ---------- Nerd: what the engine thought of every move, and the rules counted again in the page ---------- */
+function drawTree(r) {
+  if (!K.theme.isNerd()) return;
+  const lines = r.lines, top = Math.max.apply(null, lines.map(l => Math.abs(strip(l.score)))) || 1;
+  $('#tree').innerHTML = '<div class="tl">depth ' + r.depth + ' · ' + r.nodes + ' nodes · ' + r.ms + ' ms' + (r.lines.length > 1 && LEVEL[G.level].best ? ' · bounds after the first' : '') + '</div>' +
+    lines.map((l, i) => '<div class="tr' + (l.move === r.move ? ' pick' : '') + '"><b>' + (l.move === P ? 'swap' : 'pit ' + (l.move + 1)) + '</b><span class="tb"><i style="width:' + Math.round(48 * Math.abs(strip(l.score)) / top) + '%;' + (strip(l.score) < 0 ? 'right:50%' : 'left:50%') + '"></i></span><span>' + fmt(l.score) + '</span></div>').join('');
+}
+function perft() {
+  const X = SlyMancalaEngine(), out = [];
+  X.setup(rules());
+  for (let d = 1; d <= 7; d++) { const t0 = performance.now(), r = X.perft(d); out.push('perft ' + d + ': ' + r.leaves + ' (' + r.ended + ' ended) ' + Math.round(performance.now() - t0) + ' ms'); }
+  out.forEach(log);
+  return out;
+}
+
 /* While you think: the value of every move here, for the coach (and a quick hint) */
 function bgEval() {
   if (G.opp !== 'cpu' || !S.coach) return;
@@ -336,7 +352,7 @@ function buildBoard() {
 board.addEventListener('click', e => { const b = e.target.closest('.pit'); if (!b || !canMove()) return; const c = +b.dataset.c, row = E.side(); if (Math.floor(c / (P + 1)) !== row) return; play(c % (P + 1)); });
 function paint() {
   const R = myRow(), ok = canMove(), legal = ok ? E.legal() : [], row = E.side(), d = hints.data, lv = hints.level();
-  const last = hist.cur > 0 && !anim ? hist.at() : null;
+  const last = hist.cur > 0 && !anim ? hist.at() : null, from = last && last.m < P ? lastFrom() : -1;
   for (let c = 0; c < 2 * P + 2; c++) {
     const el = cellEl[c]; if (!el) continue;
     const v = anim ? anim.arr[c] : E.at(c), store = c % (P + 1) === P, mine = Math.floor(c / (P + 1)) === R;
@@ -353,10 +369,10 @@ function paint() {
       el.classList.toggle('hbest', !!d && lv >= 3 && d.move < P && c === row * (P + 1) + d.move);
     }
     const hi = anim && anim.hi[c];
-    el.classList.toggle('from', hi === 'from' || (!!last && last.m < P && !anim && c === lastFrom()));
+    el.classList.toggle('from', hi === 'from' || c === from);
     el.classList.toggle('take', hi === 'take');
     if (hi === 'drop') { el.classList.remove('drop'); void el.offsetWidth; el.classList.add('drop'); }
-    el.classList.toggle('win', !anim && !!G.over && store && G.over.r !== 'd' && personStore(G.over.r) === v && E.owner(Math.floor(c / (P + 1))) === G.over.r);
+    el.classList.toggle('win', !anim && !!G.over && hist.atEnd() && store && G.over.r !== 'd' && E.owner(Math.floor(c / (P + 1))) === G.over.r);
   }
 }
 function lastFrom() { const x = hist.at(); load(hist.cur - 1); const row = E.side(); load(); return row * (P + 1) + x.m; }
@@ -486,6 +502,7 @@ $('#oEmpty').onchange = e => { S.empty = e.target.checked; renderStats(); save()
 $('#oPie').onchange = e => { S.pie = e.target.checked; renderStats(); save(); };
 $('#oCoach').onchange = e => { S.coach = e.target.checked; save(); };
 $('#oSound').onchange = e => { S.sound = e.target.checked; save(); if (S.sound) sfx('seed'); };
+$('#bPerft').onclick = () => { log('perft · Kalah(6,' + G.seeds + ')' + (G.empty ? ' empty capture' : '') + ' · a sowing that gives another turn counts as a move'); setTimeout(perft, 30); };
 $('#bLink').onclick = () => K.copy(shareUrl(), t('linkCopied'));
 $('#bStatReset').onclick = () => { S.stats = {}; renderStats(); save(); };
 document.addEventListener('keydown', e => {
@@ -513,5 +530,5 @@ if (shared) { openShared(shared); msg = 'loaded'; }
 else if (st.game && Array.isArray(st.game.moves)) { try { newGame(st.game); if (hist.last() > 0) msg = 'resumed'; } catch (e) { newGame(); } }
 else newGame();
 if (msg) K.toast(t(msg));
-window.SlyMancalaDebug = { E, S, get G() { return G; }, get hist() { return hist; }, hints, play, shareUrl, newGame, analyse, get busy() { return busy || thinking; } };
+window.SlyMancalaDebug = { LEVEL, get pre() { return pre; }, perft, E, S, get G() { return G; }, get hist() { return hist; }, hints, play, shareUrl, newGame, analyse, get busy() { return busy || thinking; } };
 })();

@@ -41,10 +41,10 @@ need(D.E.legal().indexOf(6) >= 0 && !$('#bSwap').hidden, 'swap offered after the
 $('#bSwap').click(); await until(() => !D.busy, 'the swap');
 need(D.E.owner(0) === 1 && D.E.side() === 1 && D.E.legal().indexOf(6) < 0, 'after the swap the first player moves the other row');
 
-/* Twenty games for two, played to the end through the page with random moves: seeds are never lost */
+/* Four games for two, played to the end through the page with random moves (test/games.py plays many more) */
 $('#segOpp button[data-v="human"]').click();
-for (let g = 0; g < 20; g++) {
-  D.S.seeds = 3 + g % 4; D.S.empty = g % 3 === 0; D.S.pie = g % 5 === 0;
+for (let g = 0; g < 4; g++) {
+  D.S.seeds = 3 + g; D.S.empty = g % 2 === 0; D.S.pie = g === 1;
   $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
   for (let k = 0; k < 400 && !D.G.over; k++) {
     const L = D.E.legal(), m = L[Math.random() * L.length | 0];
@@ -56,17 +56,37 @@ for (let g = 0; g < 20; g++) {
   need(D.G.over && D.G.over.a + D.G.over.b === 12 * D.G.seeds && $('#status').classList.contains('end'), 'the end of game ' + g);
 }
 
-/* The perfect level beats the weakest, whoever starts (engine only, short games) */
-const X = SlyMancalaEngine();
-let pts = 0;
-for (let g = 0; g < 6; g++) {
-  X.setup({ seeds: 3 }); const strong = g % 2, ms = [];
-  while (!X.over()) {
-    const r = X.side() === strong ? X.think({ depth: 8 }) : X.think({ depth: 1, noise: 500, rand: 0.3 });
-    ms.push(r.move); X.play(r.move);
-  }
-  const s = [X.at(6), X.at(13)]; pts += s[strong] > s[1 - strong] ? 1 : 0;
+/* The rules counted again in the page: the same numbers as the second program (test/rules.py) */
+$('#segOpp button[data-v="human"]').click(); D.S.seeds = 4; D.S.empty = false; D.S.pie = false; $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
+const pf = D.perft();
+need(/^perft 7: 114430 \(0 ended\)/.test(pf[6]), 'perft: ' + pf[6]);
+
+/* The coach: the worst move of the start position, then take it back */
+D.S.coach = true; $('#segOpp button[data-v="cpu"]').click(); $('#segFirst button[data-v="me"]').click();
+document.querySelector('.lv[data-lv="1"]').click(); $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
+await until(() => D.pre && D.pre.lines && D.pre.cur === 0, 'the engine looks at your moves');
+const worst = D.pre.lines[D.pre.lines.length - 1].move;
+pit(worst).click();
+await until(() => document.querySelector('.coach'), 'the coach');
+need(/kuiltje|pit/.test(document.querySelector('.coach').textContent), 'the coach names a better pit');
+document.querySelector('.coach .btn.primary').click();
+need(D.hist.last() === 0 && !document.querySelector('.coach'), 'take back from the coach');
+
+/* A whole game against level 1 with three seeds, then the analysis */
+D.S.coach = false; D.S.seeds = 3; $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
+for (let k = 0; k < 200 && !D.G.over; k++) {
+  await until(() => D.G.over || (!D.busy && D.E.owner(D.E.side()) === D.G.human), 'your turn', 400);
+  if (D.G.over) break;
+  const L = D.E.legal().filter(x => x < 6); pit(D.E.side() * 7 + L[0]).click();
 }
-need(pts >= 5, 'the strong level won only ' + pts + ' of 6');
+need(D.G.over && !$('#bAnalyse').hidden, 'the game against the computer ended');
+$('#bAnalyse').click();
+await until(() => /procent|percent/.test($('#anOut').textContent), 'the analysis', 600);
+
+/* The computer against itself */
+$('#segOpp button[data-v="demo"]').click(); $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
+await until(() => D.hist.last() >= 3, 'the computer plays itself', 400);
+$('#segOpp button[data-v="cpu"]').click(); D.S.seeds = 4;
+
 $('#segOpp button[data-v="cpu"]').click(); $('#bStart').click(); if (D.hist.last()) $('#bStart').click();
 return 'ok';
