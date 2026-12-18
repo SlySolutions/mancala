@@ -26,6 +26,8 @@
 | Zware tests apart in `test/games.py` en `test/run.py`; `src/check.js` blijft onder een minuut | De bouwdoos geeft de eigen test van een spel 60 seconden | Alles in `check.js` |
 | Thema-sleutel `bb_theme` gedeeld met de andere Sly-apps; eigen opslagsleutel `slymancala_v1` | Eén themakeuze voor de hele site | Eén gedeelde sleutel voor alles |
 | Licentie CC BY-NC-SA 4.0, naam en logo uitgezonderd | Gelijk aan de andere Sly-apps | MIT; geen licentie |
+| Broncode op GitHub als `SlySolutions/mancala`, pushen met een eigen deploy-sleutel voor alleen deze repository (18 december 2026, op woord van Sylvester) | Gelijk aan chess, checkers en flow: de sleutel kan niets buiten deze repository; de voettekst linkt naar de broncode | Een persoonlijk toegangstoken |
+| Live gezet op 18 december 2026 via cPanel: eerst de map `public_html/mancala/`, dan acht losse bestanden, `index.html` als laatste (op woord van Sylvester) | Zo is de pagina vanaf het eerste moment compleet. Alleen de eigen map, de root van de site is niet aangeraakt. Gecontroleerd: alle bestanden byte voor byte gelijk aan de lokale, koppen kloppen | Alles tegelijk uploaden; een zip uitpakken op de server |
 
 ## Wensen voor de bouwdoos
 

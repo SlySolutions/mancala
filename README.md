@@ -3,7 +3,7 @@
 **Mancala in its best known form, Kalah, against the computer: sow, count and capture, in the browser.**
 A single HTML file: no account, no cookies, no analytics, and nothing is sent to anyone. Can be installed as an app and works offline. Dutch and English.
 
-Planned address: **https://slysolutions.nl/mancala/**. Source: https://github.com/SlySolutions/mancala
+Live: **https://slysolutions.nl/mancala/** (since 18 December 2026). Source: https://github.com/SlySolutions/mancala
 
 *Nederlands: zie [README.nl.md](README.nl.md). Design decisions (Dutch): [docs/BESLISSINGEN.md](docs/BESLISSINGEN.md).*
 
