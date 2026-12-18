@@ -1,0 +1,25 @@
+{
+  "name": "SlyMancala",
+  "brand": ["Sly", "Mancala"],
+  "slug": "mancala",
+  "site": "https://slysolutions.nl",
+  "repo": "",
+  "storage": "slymancala_v1",
+  "cache": "slymancala-v1",
+  "offline": true,
+
+  "title": "SlyMancala: kalaha tegen de computer, zonder dat er iets je browser verlaat",
+  "description": "Speel mancala (kalaha) tegen de computer: zes niveaus, hints die uitleggen waarom, een coach bij een blunder en zetten terugnemen. Play mancala (Kalah) against the computer. Alles draait in je browser: geen account, geen cookies, geen tracking.",
+  "about": "play mancala (Kalah) against the computer, with hints that explain why.",
+  "og_description": "Play mancala (Kalah) against the computer: six levels, hints that explain why, a coach and take-backs. No account, no cookies, nothing leaves your browser.",
+  "og_alt": "SlyMancala: a mancala board with two rows of six pits and two stores, play Kalah against the computer without an account or tracking",
+  "manifest_description": "Play mancala (Kalah) against the computer. Everything runs in your browser.",
+
+  "kit": {
+    "css": ["base", "play"],
+    "js": ["core", "share", "update", "sound", "worker", "hints", "history"]
+  },
+  "css": ["game.css"],
+  "body": "body.html",
+  "js": ["engine.js", "app.js"]
+}

@@ -1,0 +1,76 @@
+/* ---- SlyMancala: the board, the pits and the seeds. Everything else comes from the kit ---- */
+:root{ --wood:#E9D8BE; --wood-line:#CDB48C; --pit:#D6BD96; --pit-mine:#DCC49C; --ink-n:#3A2C18;
+  --s1:#F68712; --s2:#1F6FEB; --s3:#2E8B57; --s4:#3A2C18; }
+:root[data-theme="dark"]{ --wood:#2B2520; --wood-line:#4A3F33; --pit:#1B1714; --pit-mine:#221D18; --ink-n:#F0E6D8;
+  --s2:#7FA8FF; --s3:#5BD08A; --s4:#E7E9EC; }
+:root[data-theme="nerd"]{ --wood:#0F1512; --wood-line:#5FAA6A; --pit:#0A0E0C; --pit-mine:#0A0E0C; --ink-n:#9FE8A8;
+  --s1:#F68712; --s2:#9FE8A8; --s3:#5FAA6A; --s4:#FFE45B; }
+
+/* The board is not square: the column gets its own width (wide lying down, narrow standing up) */
+.stage{width:100%;max-width:780px;min-width:0}
+.stage.vt{max-width:430px}
+.boardwrap{position:relative;container-type:inline-size}
+.board{display:grid;gap:1.1cqw;padding:1.6cqw;background:var(--wood);border:2px solid var(--wood-line);border-radius:5cqw;user-select:none;-webkit-user-select:none;--dot:1.55cqw}
+.board.hz{grid-template-columns:1.2fr repeat(6,1fr) 1.2fr;grid-template-rows:1fr 1fr}
+.board.vt{grid-template-columns:1fr 1fr;grid-template-rows:14cqw repeat(6,13.2cqw) 14cqw;gap:1.6cqw;padding:2.4cqw;border-radius:7cqw;--dot:2.9cqw}
+:root[data-theme="nerd"] .board{border-radius:2px;border-width:1px}
+
+.pit,.store{appearance:none;position:relative;min-width:0;min-height:0;margin:0;padding:0;border:2px solid transparent;background:var(--pit);color:var(--ink-n);display:flex;align-items:center;justify-content:center;gap:.6cqw;font:inherit;box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
+.pit{cursor:default;touch-action:manipulation}
+.board.hz .pit{aspect-ratio:1/1.12;border-radius:46% / 42%}
+.board.hz .store{border-radius:5cqw;flex-direction:column}
+.board.vt .pit,.board.vt .store{border-radius:7cqw}
+:root[data-theme="nerd"] .pit,:root[data-theme="nerd"] .store{border-radius:2px!important;box-shadow:none;border:1px solid var(--line)}
+.pit.mine,.store.mine{background:var(--pit-mine)}
+/* lying down: the number on the outer edge (above the top row, under the bottom row); standing up: on the outside */
+.board.hz .pit{flex-direction:column}
+.board.hz .pit.top{flex-direction:column-reverse}
+.board.vt .pit.top{flex-direction:row-reverse}
+.board.vt .store.top{flex-direction:row-reverse}
+.n{font-family:var(--font-mono);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;font-size:max(13px,2.5cqw);min-width:1.6em;text-align:center;flex:none}
+.board.vt .n{font-size:max(15px,5cqw);min-width:2em}
+.store .n{font-size:max(17px,4.2cqw)}
+.board.vt .store .n{font-size:max(19px,7cqw)}
+.pit.zero .n{opacity:.45}
+.seeds{display:flex;flex-wrap:wrap;gap:.35cqw;justify-content:center;align-content:center;align-items:center;min-width:0;flex:1 1 auto;padding:0 .4cqw;max-height:100%;overflow:hidden}
+.board.hz .pit .seeds{flex:0 1 auto;width:88%;min-height:calc(var(--dot)*3.6)}
+.board.hz .store .seeds{width:80%}
+.board.vt .seeds{gap:.6cqw}
+.seeds i{display:block;width:var(--dot);height:var(--dot);border-radius:50%;background:var(--s1);box-shadow:inset 0 -1px 1px rgba(0,0,0,.28)}
+.seeds i:nth-child(4n+2){background:var(--s2)}.seeds i:nth-child(4n+3){background:var(--s3)}.seeds i:nth-child(4n){background:var(--s4)}
+:root[data-theme="nerd"] .seeds i{border-radius:0;box-shadow:none}
+.lbl{position:absolute;font-family:var(--font-mono);font-size:max(9px,1.25cqw);font-weight:700;color:var(--text-2);line-height:1}
+.board.hz .lbl{left:50%;transform:translateX(-50%);bottom:-2px}
+.board.hz .pit.top .lbl{bottom:auto;top:-2px}
+.board.vt .lbl{right:6px;top:50%;transform:translateY(-50%);font-size:11px}
+.board.vt .pit.top .lbl{right:auto;left:6px}
+.pit.top .lbl{opacity:.55}
+
+/* What can be played, what just happened, what a hint points at */
+.pit.can{cursor:pointer;border-color:var(--accent)}
+.pit.can:hover{background:color-mix(in srgb,var(--accent) 22%,var(--pit-mine))}
+.pit:focus-visible{outline-offset:1px}
+.pit.from{border-color:var(--text-2);border-style:dashed}
+.pit.drop,.store.drop{animation:drop .22s ease-out}
+@keyframes drop{from{transform:scale(1.09);background:color-mix(in srgb,var(--accent) 45%,var(--pit))}}
+.pit.take,.store.take{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--pit))}
+.pit.hbest{border-color:var(--arr1);box-shadow:0 0 0 3px var(--arr1);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--arr1) 55%,transparent)}}
+.pit.hopt{border-color:var(--alt2)}
+.pit.danger{border-color:var(--bad);border-style:dashed}
+.store.win{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+
+/* The coach lies over the board, so nothing under it moves */
+.coach{position:absolute;inset:auto 2cqw 2cqw 2cqw;z-index:8;background:var(--bg-2);border:2px solid var(--bad);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.86rem}
+.coach p{margin:0 0 8px}
+:root[data-theme="nerd"] .coach{border-radius:2px}
+
+.bar .mk{width:14px;height:14px;border-radius:50%;flex:none;background:var(--text-2)}
+.bar .mk.me{background:var(--accent)}
+.bar .who{margin-right:auto}
+.bar .cap{margin-right:0;font-weight:700;color:var(--text)}
+.lv .pips{display:flex;justify-content:center;gap:2px;height:22px;align-items:center}
+.lv .pips i{width:5px;height:5px;border-radius:50%;background:var(--text-2)}
+.lv[aria-pressed="true"] .pips i{background:var(--accent)}
+#lvDesc{min-height:3.6em}
+.hintout{min-height:5.2em}
